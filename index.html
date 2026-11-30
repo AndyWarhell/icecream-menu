@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Меню песен — Ice Cream Band</title>
+<meta name="description" content="Выберите песни для вашего мероприятия: отметьте, что хотите услышать, и что не играть. Живой бэнд Ice Cream Band.">
+<meta property="og:title" content="Меню песен — Ice Cream Band">
+<meta property="og:description" content="Отметьте песни, которые хотите услышать на вашем празднике.">
+<meta property="og:image" content="assets/logo.png">
+<meta name="theme-color" content="#1E9A4F">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="fonts/Onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="chk l" aria-hidden="true"></div><div class="chk r" aria-hidden="true"></div>
+
+<!-- ═════════════ МЕНЮ ═════════════ -->
+<div id="menuView">
+  <header class="wrap hero">
+    <div class="top">
+      <span class="pill">Ice Cream Band · Live</span>
+      <span class="event-pill" id="eventPill" hidden></span>
+    </div>
+
+    <div class="panel">
+      <div class="photo"><img src="assets/logo.png" alt="Ice Cream Band"></div>
+      <div class="pr">
+        <h3>Каждая песня — вживую</h3>
+        <p>Выберите песни для вашего праздника — как блюда из меню.</p>
+      </div>
+      <div class="burst b1" aria-hidden="true"><svg viewBox="-50 -50 100 100" class="star18"></svg><span><b id="totalCount">738</b><small>songs</small></span></div>
+    </div>
+
+    <h1 class="title" aria-label="Song Menu — Ice Cream Band">
+      <span class="menu">SONG MENU</span><span class="band">Ice Cream Band</span>
+      <span class="burst b2" aria-hidden="true"><svg viewBox="-60 -45 120 90" class="softburst"></svg><span>LIVE<br>SHOW!</span></span>
+      <svg class="spark s1" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1-2 2-1 10 0C2 1 1 2 0 10C-1 2-2 1-10 0C-2-1-1-2 0-10Z"/></svg>
+      <svg class="spark s2" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1-2 2-1 10 0C2 1 1 2 0 10C-1 2-2 1-10 0C-2-1-1-2 0-10Z"/></svg>
+    </h1>
+
+    <div class="intro">
+      <div>
+        <span class="k">Выбор песен для мероприятия</span>
+        <h2>Хиты на любой вкус —<br><em>выбирайте как в меню</em></h2>
+        <p>Отметьте песни, которые <b>хотите услышать</b>, и те, которые <b>не нужно играть</b>. Неотмеченные песни группа может включить в программу на своё усмотрение. Выбор сохраняется сам — можно закрыть страницу и вернуться позже.</p>
+      </div>
+      <ul class="legend">
+        <li><span class="mk yes">✓</span><span><b>Хочу услышать</b> — обязательно сыграем</span></li>
+        <li><span class="mk no">✕</span><span><b>Не играть</b> — песня зачеркнётся</span></li>
+        <li><span class="mk"></span><span><b>Без отметки</b> — на усмотрение группы</span></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Панель поиска и фильтров -->
+  <div class="toolbar" id="toolbar">
+    <div class="wrap tb-in">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="q" type="search" placeholder="Найти песню или исполнителя" autocomplete="off">
+      </label>
+      <div class="filters" role="tablist">
+        <button class="fchip on" data-f="all">Все</button>
+        <button class="fchip" data-f="yes">✓ Хочу</button>
+        <button class="fchip" data-f="no">✕ Не играть</button>
+      </div>
+    </div>
+    <nav class="wrap cats" id="cats"></nav>
+  </div>
+
+  <main class="wrap" id="sections"></main>
+
+  <div class="wrap">
+    <div class="empty" id="empty" hidden>Ничего не нашлось. Попробуйте другой запрос.</div>
+    <div class="end">
+      <div class="badge"><img src="assets/logo.png" alt=""></div>
+      <div>
+        <h3>Не нашли <em>свою песню?</em></h3>
+        <p>Напишите её в комментарии на странице «Ваш выбор» — обсудим и предложим варианты.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot"><span>Ice Cream Band<i class="d"></i>Живой бэнд</span><b>Меню песен</b><span class="site"></span></footer>
+
+  <!-- Нижняя панель «заказа» -->
+  <div class="orderbar" id="orderbar">
+    <div class="ob-in">
+      <div class="ob-counts"><span class="c yes"><i>✓</i><b id="cYes">0</b></span><span class="c no"><i>✕</i><b id="cNo">0</b></span></div>
+      <button class="btn primary" id="toOrder">Ваш выбор <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ ВАШ ВЫБОР (как чек у официанта) ═════════════ -->
+<div id="orderView" hidden>
+  <div class="wrap order">
+    <button class="back" id="back">← Вернуться к меню</button>
+    <div class="receipt">
+      <div class="rc-head">
+        <img src="assets/logo.png" alt="">
+        <div><span class="k">Ice Cream Band</span><h2>Ваш <em>выбор</em></h2><p id="rcEvent"></p></div>
+      </div>
+      <p class="rc-note">Проверьте список. Песни без отметки группа может сыграть на своё усмотрение.</p>
+
+      <section class="rc-block yes">
+        <h3><span class="mk yes">✓</span> Хотим услышать <b id="sumYes">0</b></h3>
+        <div id="listYes" class="rc-list"></div>
+      </section>
+      <section class="rc-block no">
+        <h3><span class="mk no">✕</span> Не играть <b id="sumNo">0</b></h3>
+        <div id="listNo" class="rc-list"></div>
+      </section>
+
+      <form id="sendForm" class="rc-form" novalidate>
+        <h3>Ваши контакты</h3>
+        <div class="grid">
+          <label>Имя*<input name="name" required autocomplete="name" placeholder="Как к вам обращаться"></label>
+          <label>Телефон / WhatsApp*<input name="phone" required type="tel" autocomplete="tel" placeholder="+7 ..."></label>
+          <label>Мероприятие<input name="event" placeholder="Свадьба, корпоратив, Новый год…"></label>
+          <label>Дата<input name="date" type="date"></label>
+          <label class="wide">E-mail (необязательно)<input name="email" type="email" autocomplete="email" placeholder="чтобы прислать копию"></label>
+          <label class="wide">Комментарий<textarea name="comment" rows="3" placeholder="Песня для первого танца, выход молодых, пожелания…"></textarea></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <p class="err" id="formErr" hidden></p>
+        <button class="btn primary big" id="sendBtn" type="submit">Отправить менеджеру</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ СПАСИБО ═════════════ -->
+<div id="doneView" hidden>
+  <div class="wrap done">
+    <div class="burst b3" aria-hidden="true"><svg viewBox="-50 -50 100 100" class="star18"></svg><span>✓</span></div>
+    <h2>Спасибо!</h2>
+    <p id="doneText">Ваш выбор отправлен менеджеру. Мы свяжемся с вами, чтобы обсудить программу.</p>
+    <div class="done-actions">
+      <button class="btn" id="doneBack">Вернуться к меню</button>
+      <button class="btn ghost" id="doneReset">Начать выбор заново</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="songs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
