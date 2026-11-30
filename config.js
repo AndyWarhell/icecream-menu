@@ -8,7 +8,7 @@ window.ICB_CONFIG = {
   ENDPOINT: "",
 
   // Почта менеджера — используется только в запасном варианте (mailto), если ENDPOINT пустой.
-  MANAGER_EMAIL: "",
+  MANAGER_EMAIL: "icecreamband@yandex.ru",
 
   // Сайт группы (показывается в подвале и в письме).
   SITE: "icecreamband.kz",
