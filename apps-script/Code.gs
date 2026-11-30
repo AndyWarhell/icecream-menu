@@ -5,7 +5,7 @@
  */
 
 // ▼▼▼ НАСТРОЙКИ ▼▼▼
-var MANAGER_EMAIL = 'icecreamband@yandex.ru';   // ← почта менеджера (можно несколько через запятую)
+var MANAGER_EMAIL = 'icecreamband@yandex.kz';   // ← почта менеджера (можно несколько через запятую)
 var BAND = 'Ice Cream Band';
 var SITE = 'icecreamband.kz';
 // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
