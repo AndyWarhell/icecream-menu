@@ -66,6 +66,23 @@
   });
   wrap.innerHTML = html; cats.innerHTML = chtml;
 
+  // переход к разделу по чипу: плавная прокрутка с учётом липкой панели, без смены адреса
+  cats.addEventListener('click', function (e) {
+    var a = e.target.closest('a.cat'); if (!a) return;
+    e.preventDefault();
+    var sec = document.getElementById(a.getAttribute('href').slice(1));
+    if (!sec) return;
+    if (sec.hidden) {            // раздел скрыт поиском/фильтром — сбрасываем их
+      q = ''; $('#q').value = ''; filter = 'all';
+      document.querySelectorAll('.fchip').forEach(function (x) { x.classList.toggle('on', x.dataset.f === 'all'); });
+      applyFilter();
+    }
+    var bar = document.getElementById('toolbar');
+    var y = sec.getBoundingClientRect().top + window.pageYOffset - bar.offsetHeight - 12;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    cats.querySelectorAll('a.cat').forEach(function (x) { x.classList.toggle('on', x === a); });
+  });
+
   var rows = {};
   wrap.querySelectorAll('.row').forEach(function (r) {
     rows[r.dataset.id] = r;
@@ -177,7 +194,12 @@
   });
   $('#toOrder').addEventListener('click', function () { renderOrder(); show('order'); history.pushState({ v: 'order' }, '', '#order'); });
   $('#back').addEventListener('click', function () { history.back(); });
-  window.addEventListener('popstate', function () { show(location.hash === '#order' ? 'order' : 'menu'); if (location.hash === '#order') renderOrder(); });
+  window.addEventListener('popstate', function () {
+    var wantOrder = location.hash === '#order';
+    var inOrder = !$('#orderView').hidden;
+    if (wantOrder === inOrder) return;          // смена якоря внутри меню — экран не трогаем
+    show(wantOrder ? 'order' : 'menu'); if (wantOrder) renderOrder();
+  });
   if (location.hash === '#order') { renderOrder(); show('order'); }
 
   // ── форма: автосохранение ──

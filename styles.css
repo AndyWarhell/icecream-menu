@@ -89,6 +89,7 @@ img{display:block;max-width:100%}
 .cats::-webkit-scrollbar{display:none}
 .cat{text-decoration:none;flex:none;padding:6px 12px;border:var(--bd);border-radius:99px;background:var(--base);color:#fff;font-family:var(--f-head);font-weight:700;font-size:13px;white-space:nowrap}
 .cat i{font-style:normal;color:var(--c2);margin-right:4px}
+.cat.on{background:var(--c2);color:var(--ink)}.cat.on i{color:var(--ink)}
 
 /* ── SECTIONS & ROWS ── */
 section.sec{margin-top:34px}
