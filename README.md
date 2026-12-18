@@ -26,3 +26,8 @@ Settings → Pages → Source: «Deploy from a branch» → Branch: `main` / `(r
 
 ## Как изменить репертуар
 Песни лежат в `songs.js`: разделы и объекты `{ id, a: "Исполнитель", t: "Название" }`. `id` должен быть уникальным.
+
+## Короткие ссылки для клиентов
+Пишите название мероприятия прямо после адреса, через дефисы:
+`https://andywarhell.github.io/icecream-menu/svadba-anny` → в шапке и в письме будет «Svadba anny».
+Можно по-русски: `…/icecream-menu/Свадьба-Анны` → «Свадьба Анны». Тема цвета: `…/svadba-anny?theme=berry`.

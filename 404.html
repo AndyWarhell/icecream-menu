@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Меню песен — Ice Cream Band</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Меню песен — Ice Cream Band">
+<meta property="og:description" content="Отметьте песни, которые хотите услышать на вашем празднике.">
+<meta name="robots" content="noindex">
+<script>
+// Короткие ссылки: /icecream-menu/svadba-anny  →  меню с мероприятием «svadba anny»
+(function () {
+  var p = location.pathname;
+  var base = p.indexOf('/icecream-menu/') === 0 ? '/icecream-menu/' : '/';
+  var slug = p.slice(base.length).replace(/\/+$/, '');
+  var q = location.search ? '&' + location.search.slice(1) : '';
+  location.replace(base + (slug ? '?go=' + encodeURIComponent(slug) + q : location.search) + location.hash);
+})();
+</script>
+</head><body></body></html>

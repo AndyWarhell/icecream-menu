@@ -4,7 +4,15 @@
   var SONGS = window.SONGS || [];
   var KEY = 'icb-menu-v1';
   var params = new URLSearchParams(location.search);
-  var EVENT = (params.get('event') || '').trim().slice(0, 80);
+  // короткая ссылка: …/svadba-anny  (404.html перенаправляет сюда с ?go=svadba-anny)
+  var BASE = location.pathname.indexOf('/icecream-menu/') === 0 ? '/icecream-menu/' : '/';
+  var GO = (params.get('go') || '').trim().slice(0, 80);
+  var EVENT = (params.get('event') || (GO ? (function (s) { s = decodeURIComponent(s).replace(/[-_]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); })(GO) : '')).trim().slice(0, 80);
+  if (GO) {
+    params.delete('go');
+    var rest = params.toString();
+    history.replaceState(null, '', BASE + encodeURI(GO) + (rest ? '?' + rest : '') + location.hash);
+  }
 
   // ── тема ──
   var theme = params.get('theme') || CFG.THEME || 'summer';
