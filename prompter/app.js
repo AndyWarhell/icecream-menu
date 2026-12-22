@@ -9,13 +9,56 @@ function cue(line){
     return /^(?:интро|вступление|куплет|припев|переход|соло|проигрыш|бридж|финал|кода|пауза|стоп|ям[аы]|часть|песня|verse|chorus|solo|break|intro|outro|bridge|interlude|pre-chorus)(?=$|[\s.:!\-–—0-9])/i.test(t)&&t.length<88;
   }
 var $=function(i){return document.getElementById(i);},songs={},all=[],sets=[],active=0,tab='set',at=-1,cur=null,shown=80,size=30,miss=false,mine={},edits={},master=null,token=mem('iceToken'),noteT,link=null;
+if(!window.crypto||!crypto.subtle||!window.fetch)token=null;
 var API='https://api.github.com/repos/AndyWarhell/icecream-menu/contents/prompter/edits.ice';
 function mem(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
 size=Number(mem('iceSize'))||30;
 function say(t){$('startText').textContent=t;}
 function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
 function bytes(s){s=atob(s.replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
-function open(key,box){ // box: 12 байт вектора, затем шифртекст AES-GCM
+var modern=!!(window.crypto&&crypto.subtle&&window.fetch&&window.TextDecoder&&window.TextEncoder&&Uint8Array.prototype.slice);
+// Расшифровка AES-256 для старых iPad, где нет crypto.subtle. Верность ключа видна по содержимому.
+var aes=(function(){
+  var S=[],T=[[],[],[],[]],p=1,q=1,x,i,s,v;
+  do{p=(p^(p<<1)^(p&128?27:0))&255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;
+    x=q^(q<<1|q>>7)^(q<<2|q>>6)^(q<<3|q>>5)^(q<<4|q>>4);S[p]=(x^99)&255;}while(p!==1);
+  S[0]=99;
+  for(i=0;i<256;i++){s=S[i];v=(s<<1)^(s&128?283:0);v=(v<<24|s<<16|s<<8|(v^s));T[0][i]=v;T[1][i]=v>>>8|v<<24;T[2][i]=v>>>16|v<<16;T[3][i]=v>>>24|v<<8;}
+  function sub(w){return S[w>>>24]<<24|S[w>>>16&255]<<16|S[w>>>8&255]<<8|S[w&255];}
+  return function(key,box){
+    var W=new Int32Array(60),i,t,r=1,n=box.length-28,out=new Uint8Array(n),A=T[0],B=T[1],C=T[2],D=T[3];
+    for(i=0;i<8;i++)W[i]=key[4*i]<<24|key[4*i+1]<<16|key[4*i+2]<<8|key[4*i+3];
+    for(i=8;i<60;i++){t=W[i-1];if(i%8===0){t=sub(t<<8|t>>>24)^(r<<24);r<<=1;}else if(i%8===4)t=sub(t);W[i]=W[i-8]^t;}
+    function word(k){return box[k]<<24|box[k+1]<<16|box[k+2]<<8|box[k+3];}
+    var n0=word(0),n1=word(4),n2=word(8),at,ctr=2,a,b,c,d,e,f,g,h,k,j,ks=new Uint8Array(16);
+    function put(o,w){ks[o]=w>>>24;ks[o+1]=w>>>16;ks[o+2]=w>>>8;ks[o+3]=w;}
+    for(at=0;at<n;at+=16,ctr++){
+      a=n0^W[0];b=n1^W[1];c=n2^W[2];d=ctr^W[3];
+      for(k=4;k<56;k+=4){
+        e=A[a>>>24]^B[b>>>16&255]^C[c>>>8&255]^D[d&255]^W[k];f=A[b>>>24]^B[c>>>16&255]^C[d>>>8&255]^D[a&255]^W[k+1];
+        g=A[c>>>24]^B[d>>>16&255]^C[a>>>8&255]^D[b&255]^W[k+2];h=A[d>>>24]^B[a>>>16&255]^C[b>>>8&255]^D[c&255]^W[k+3];
+        a=e;b=f;c=g;d=h;
+      }
+      put(0,(S[a>>>24]<<24|S[b>>>16&255]<<16|S[c>>>8&255]<<8|S[d&255])^W[56]);put(4,(S[b>>>24]<<24|S[c>>>16&255]<<16|S[d>>>8&255]<<8|S[a&255])^W[57]);
+      put(8,(S[c>>>24]<<24|S[d>>>16&255]<<16|S[a>>>8&255]<<8|S[b&255])^W[58]);put(12,(S[d>>>24]<<24|S[a>>>16&255]<<16|S[b>>>8&255]<<8|S[c&255])^W[59]);
+      for(j=0;j<16&&at+j<n;j++)out[at+j]=box[12+at+j]^ks[j];
+    }
+    return out;
+  };
+})();
+function utf8(b){
+  if(modern)return new TextDecoder().decode(b);
+  var parts=[],s='',i=0,c;
+  while(i<b.length){
+    c=b[i++];
+    if(c>239){c=(c&7)<<18|(b[i++]&63)<<12|(b[i++]&63)<<6|b[i++]&63;c-=65536;s+=String.fromCharCode(55296+(c>>10),56320+(c&1023));}
+    else{if(c>223)c=(c&15)<<12|(b[i++]&63)<<6|b[i++]&63;else if(c>127)c=(c&31)<<6|b[i++]&63;s+=String.fromCharCode(c);}
+    if(s.length>8000){parts.push(s);s='';}
+  }
+  parts.push(s);return parts.join('');
+}
+function open(key,box){
+  if(!modern)return Promise.resolve(aes(key,box)); // box: 12 байт вектора, затем шифртекст AES-GCM
   return crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']).then(function(k){
     return crypto.subtle.decrypt({name:'AES-GCM',iv:box.slice(0,12)},k,box.slice(12));
   }).then(function(r){return new Uint8Array(r);});
@@ -55,7 +98,7 @@ function read(id,i){
   if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});
 }
 var target=null;
-function paste(s,label,cls){var b=el('button',label,cls+' wide');b.style.fontSize='18px';b.onclick=function(){target=s;$('eName').textContent=s.title;$('eBody').value=s.body;$('where').textContent=token?'Текст сохранится для всей группы.':'Текст сохранится только на этом телефоне. Для всех: кнопка «Включить правку для всей группы» под списком.';$('edit').hidden=false;$('eBody').focus();};return b;}
+function paste(s,label,cls){var b=el('button',label,cls+' wide');b.style.fontSize='18px';b.onclick=function(){target=s;$('eName').textContent=s.title;$('eBody').value=s.body;$('where').textContent=token?'Текст сохранится для всей группы.':!modern?'Текст сохранится только на этом устройстве.':'Текст сохранится только на этом телефоне. Для всех: кнопка «Включить правку для всей группы» под списком.';$('edit').hidden=false;$('eBody').focus();};return b;}
 $('cancel').onclick=function(){if($('eBody').value!==target.body&&!confirm('Закрыть без сохранения?'))return;$('edit').hidden=true;};
 function note(m){clearTimeout(noteT);$('note').textContent=m;$('note').hidden=false;noteT=setTimeout(function(){$('note').hidden=true;},5000);}
 function keep(id,v){
@@ -85,7 +128,7 @@ function api(method,body){
   });
 }
 // Файл правок хранится как base64: двоичный GitHub принимает за текст и портит.
-function unpack(text){return Promise.resolve().then(function(){return open(master,bytes(text.trim()));}).then(function(r){return JSON.parse(new TextDecoder().decode(r));});}
+function unpack(text){return Promise.resolve().then(function(){return open(master,bytes(text.trim()));}).then(function(r){return JSON.parse(utf8(r));});}
 // Телефон мог взять ключ базы из старой копии страницы: берём свежий и пробуем ещё раз.
 function renew(){return get('keys.json?t='+Date.now(),'json').then(function(k){return open(bytes(link[2]),bytes(k[link[1]]));}).then(function(m){master=m;});}
 function remote(){return api('GET').then(function(r){var box=atob(r.content.replace(/\s/g,''));return unpack(box).catch(function(){return renew().then(function(){return unpack(box);});}).catch(mark('file')).then(function(d){return {sha:r.sha,data:d};});});}
@@ -124,7 +167,7 @@ document.addEventListener('visibilitychange',function(){
   var was=JSON.stringify(edits);
   fresh().then(function(d){if(JSON.stringify(d)===was||!$('edit').hidden)return;var y=$('text').scrollTop;lay(d);draw();if(cur){read(cur,at);$('text').scrollTop=y;}}).catch(function(){});
 });
-function shareLabel(){$('share').textContent=token?'Правка для всей группы включена':'Включить правку для всей группы';$('forget').hidden=!token;}
+function shareLabel(){$('share').textContent=token?'Правка для всей группы включена':'Включить правку для всей группы';$('forget').hidden=!token;$('share').hidden=!modern;}
 $('share').onclick=function(){$('setupMsg').textContent='';$('setup').hidden=false;};
 $('setupClose').onclick=function(){$('setup').hidden=true;};
 $('forget').onclick=function(){token=null;try{localStorage.removeItem('iceToken');}catch(e){}shareLabel();$('setup').hidden=true;note('Отключено на этом телефоне');};
@@ -140,7 +183,7 @@ $('setupForm').onsubmit=function(e){
   },function(x){token=old;$('setupMsg').textContent='Не получилось. '+why(x);}).then(function(){$('connect').disabled=false;});
 };
 function step(d){var id=at>=0&&sets[active].set[at+d];if(id)read(id,at+d);}
-function zoom(d){size=Math.max(18,Math.min(64,size+d));mem('iceSize',size);var t=$('text'),k=t.scrollTop/t.scrollHeight;t.style.fontSize=size+'px';t.scrollTop=k*t.scrollHeight;}
+function zoom(d){size=Math.max(18,Math.min(110,size+d));mem('iceSize',size);var t=$('text'),k=t.scrollTop/t.scrollHeight;t.style.fontSize=size+'px';t.scrollTop=k*t.scrollHeight;}
 $('tabSet').onclick=function(){tab='set';shown=80;draw();};$('tabAll').onclick=function(){tab='all';shown=80;draw();};
 $('miss').onclick=function(){miss=!miss;shown=80;draw();};
 $('q').oninput=function(){shown=80;draw();};
@@ -153,19 +196,26 @@ var x=null,y;
 $('text').addEventListener('touchstart',function(e){x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY;});
 $('text').addEventListener('touchend',function(e){if(x===null)return;var dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)>90&&Math.abs(dy)<40)step(dx<0?1:-1);});
 
-function get(u,type){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw Error('net');return r[type]();});}
+function get(u,type){
+  if(!modern)return new Promise(function(ok,no){
+    var x=new XMLHttpRequest();x.open('GET',u+(u.indexOf('?')<0?'?':'&')+'n='+Date.now());
+    if(type==='arrayBuffer')x.responseType='arraybuffer';
+    x.onload=function(){if(x.status!==200)return no(Error('net'));try{ok(type==='arrayBuffer'?x.response:type==='json'?JSON.parse(x.responseText):x.responseText);}catch(e){no(e);}};
+    x.onerror=function(){no(Error('net'));};x.send();
+  });
+  return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw Error('net');return r[type]();});}
 function start(){
   var m=/^#([A-Za-z0-9_-]{6})\.([A-Za-z0-9_-]{43})$/.exec(location.hash),saved=mem('iceKey');
   if(!m&&saved)m=/^#(.{6})\.(.{43})$/.exec(saved);
   if(!m){say('Эта страница открывается только по полной ссылке от группы. Попроси её у Андрея.');return;}
   link=m;
-  if(!window.crypto||!crypto.subtle||!window.fetch){say('Этот браузер слишком старый. Попроси у Андрея PDF.');return;}
+  if(!window.Promise||!window.Uint8Array){say('Этот браузер слишком старый. Попроси у Андрея PDF.');return;}
   Promise.all([get('keys.json','json'),get('songs.ice','arrayBuffer')]).then(function(r){
     var box=r[0][m[1]];
     if(!box)throw Error('key');
     return open(bytes(m[2]),bytes(box)).then(function(k){master=k;return open(k,new Uint8Array(r[1]));},function(){throw Error('key');});
   }).then(function(raw){
-    var b=JSON.parse(new TextDecoder().decode(raw));
+    var b;try{b=JSON.parse(utf8(raw));}catch(e){throw Error('key');}
     all=b.songs;sets=b.sets;all.forEach(function(s){songs[s.id]=s;});
     mem('iceKey','#'+m[1]+'.'+m[2]);
     var want=mem('iceSet');
