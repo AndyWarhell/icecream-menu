@@ -18,6 +18,8 @@
 <li>Нажми Generate token и скопируй ключ.</li></ol>
 <label for="token">Ключ GitHub</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
 <button class="main wide" id="connect">Подключить</button><p id="setupMsg" role="status"></p>
+<div id="everyone" hidden><p>Разреши правку всем, и вставлять тексты сможет каждый, у кого есть ссылка группы. Для этого твой ключ GitHub ляжет на сайт в зашифрованном виде, и открыть его сможет любой с этой ссылкой. Ключ даёт право менять и меню для клиентов, поэтому ссылку давай только своим.</p>
+<button type="button" class="main wide" id="allow">Разрешить правку всем</button><button type="button" class="soft wide" id="deny">Выключить правку для всех</button><p id="allowMsg" role="status"></p></div>
 <button type="button" class="soft wide" id="forget">Отключить на этом телефоне</button></form></section>
 <div id="note" role="status" hidden></div>
 <section class="full" id="read" hidden aria-label="Текст песни">
