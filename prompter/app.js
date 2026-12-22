@@ -8,7 +8,7 @@ function cue(line){
     if(/^\[.*\]$/.test(t)||/^\{.*\}$/.test(t))return true;
     return /^(?:интро|вступление|куплет|припев|переход|соло|проигрыш|бридж|финал|кода|пауза|стоп|ям[аы]|часть|песня|verse|chorus|solo|break|intro|outro|bridge|interlude|pre-chorus)(?=$|[\s.:!\-–—0-9])/i.test(t)&&t.length<88;
   }
-var $=function(i){return document.getElementById(i);},songs={},all=[],sets=[],active=0,tab='set',at=-1,cur=null,shown=80,size=30,miss=false,mine={},edits={},master=null,token=mem('iceToken'),noteT;
+var $=function(i){return document.getElementById(i);},songs={},all=[],sets=[],active=0,tab='set',at=-1,cur=null,shown=80,size=30,miss=false,mine={},edits={},master=null,token=mem('iceToken'),noteT,link=null;
 var API='https://api.github.com/repos/AndyWarhell/icecream-menu/contents/prompter/edits.ice';
 function mem(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
 size=Number(mem('iceSize'))||30;
@@ -77,14 +77,17 @@ $('save').onclick=function(){
   }).then(function(){$('save').disabled=false;$('save').textContent='Сохранить';});
 };
 // Общие правки: один зашифрованный файл в репозитории, накладывается поверх базы.
-function why(e){return e.status===401?'Ключ GitHub не подошёл или истёк.':e.status===403||e.status===404?'У ключа нет права записи в icecream-menu.':'Проверь интернет и сохрани ещё раз.';}
+function why(e){return e.step==='net'?'Нет ответа от GitHub. Проверь интернет, выключи VPN или блокировщик и попробуй ещё раз. ['+e.info+']':e.step?'Не открылся файл правок. Обнови страницу и попробуй ещё раз. ['+e.info+']':e.status===401?'Ключ GitHub не подошёл или истёк.':e.status===403||e.status===404?'У ключа нет права записи в icecream-menu.':'Ошибка '+(e.status||'')+' ['+(e.name||'')+' '+(e.message||'')+']. Пришли этот текст Claude.';}
+function mark(step){return function(e){if(!e.status&&!e.step){e=Object.assign(Error(step),{step:step,info:(e.name||'')+' '+(e.message||'')});}throw e;};}
 function api(method,body){
-  return fetch(API+(method==='GET'?'?ref=main':''),{method:method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined}).then(function(r){
+  return fetch(API+(method==='GET'?'?ref=main&t='+Date.now():''),{method:method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined}).catch(mark('net')).then(function(r){
     if(!r.ok){var e=Error('api');e.status=r.status;throw e;}return r.json();
   });
 }
 function unpack(box){return open(master,box).then(function(r){return JSON.parse(new TextDecoder().decode(r));});}
-function remote(){return api('GET').then(function(r){return unpack(bytes(r.content.replace(/\s/g,''))).then(function(d){return {sha:r.sha,data:d};});});}
+// Телефон мог взять ключ базы из старой копии страницы: берём свежий и пробуем ещё раз.
+function renew(){return get('keys.json?t='+Date.now(),'json').then(function(k){return open(bytes(link[2]),bytes(k[link[1]]));}).then(function(m){master=m;});}
+function remote(){return api('GET').then(function(r){var box=bytes(r.content.replace(/\s/g,''));return unpack(box).catch(function(){return renew().then(function(){return unpack(box);});}).catch(mark('file')).then(function(d){return {sha:r.sha,data:d};});});}
 function push(one,again){
   return remote().then(function(r){
     var d=r.data,iv=crypto.getRandomValues(new Uint8Array(12));
@@ -125,7 +128,9 @@ $('share').onclick=function(){$('setupMsg').textContent='';$('setup').hidden=fal
 $('setupClose').onclick=function(){$('setup').hidden=true;};
 $('forget').onclick=function(){token=null;try{localStorage.removeItem('iceToken');}catch(e){}shareLabel();$('setup').hidden=true;note('Отключено на этом телефоне');};
 $('setupForm').onsubmit=function(e){
-  e.preventDefault();var old=token,v=$('token').value.trim();if(!v)return;
+  e.preventDefault();var old=token,v=$('token').value,found=/(github_pat_|gh[a-z]_)[A-Za-z0-9_]+/.exec(v);if(!v)return;
+  if(!found){$('setupMsg').textContent='Это не ключ GitHub: он начинается с github_pat_. Возможно, телефон подставил сохранённый пароль. Очисти поле и вставь ключ заново.';return;}
+  v=found[0];
   token=v;$('connect').disabled=true;$('setupMsg').textContent='Проверяю…';
   var n=Object.keys(mine).length;
   push(mine).then(function(){ // проверяем запись и сразу отправляем то, что лежало на телефоне
@@ -152,6 +157,7 @@ function start(){
   var m=/^#([A-Za-z0-9_-]{6})\.([A-Za-z0-9_-]{43})$/.exec(location.hash),saved=mem('iceKey');
   if(!m&&saved)m=/^#(.{6})\.(.{43})$/.exec(saved);
   if(!m){say('Эта страница открывается только по полной ссылке от группы. Попроси её у Андрея.');return;}
+  link=m;
   if(!window.crypto||!crypto.subtle||!window.fetch){say('Этот браузер слишком старый. Попроси у Андрея PDF.');return;}
   Promise.all([get('keys.json','json'),get('songs.ice','arrayBuffer')]).then(function(r){
     var box=r[0][m[1]];
