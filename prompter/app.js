@@ -84,10 +84,11 @@ function api(method,body){
     if(!r.ok){var e=Error('api');e.status=r.status;throw e;}return r.json();
   });
 }
-function unpack(box){return open(master,box).then(function(r){return JSON.parse(new TextDecoder().decode(r));});}
+// Файл правок хранится как base64: двоичный GitHub принимает за текст и портит.
+function unpack(text){return Promise.resolve().then(function(){return open(master,bytes(text.trim()));}).then(function(r){return JSON.parse(new TextDecoder().decode(r));});}
 // Телефон мог взять ключ базы из старой копии страницы: берём свежий и пробуем ещё раз.
 function renew(){return get('keys.json?t='+Date.now(),'json').then(function(k){return open(bytes(link[2]),bytes(k[link[1]]));}).then(function(m){master=m;});}
-function remote(){return api('GET').then(function(r){var box=bytes(r.content.replace(/\s/g,''));return unpack(box).catch(function(){return renew().then(function(){return unpack(box);});}).catch(mark('file')).then(function(d){return {sha:r.sha,data:d};});});}
+function remote(){return api('GET').then(function(r){var box=atob(r.content.replace(/\s/g,''));return unpack(box).catch(function(){return renew().then(function(){return unpack(box);});}).catch(mark('file')).then(function(d){return {sha:r.sha,data:d};});});}
 function push(one,again){
   return remote().then(function(r){
     var d=r.data,iv=crypto.getRandomValues(new Uint8Array(12));
@@ -98,7 +99,7 @@ function push(one,again){
       c=new Uint8Array(c);var s='',i;
       for(i=0;i<12;i++)s+=String.fromCharCode(iv[i]);
       for(i=0;i<c.length;i++)s+=String.fromCharCode(c[i]);
-      return api('PUT',{message:'Update band page',branch:'main',sha:r.sha,content:btoa(s)});
+      return api('PUT',{message:'Update band page',branch:'main',sha:r.sha,content:btoa(btoa(s))});
     }).then(function(){lay(d);});
   }).catch(function(e){ // кто-то сохранил раньше: перечитываем и повторяем
     if((e.status===409||e.status===422)&&(again||0)<3)return push(one,(again||0)+1);
@@ -114,7 +115,7 @@ function lay(d){
   });
 }
 function fresh(){
-  var page=function(){return get('edits.ice','arrayBuffer').then(function(b){return unpack(new Uint8Array(b));});};
+  var page=function(){return get('edits.ice','text').then(unpack);};
   return token?remote().then(function(r){return r.data;}).catch(page):page();
 }
 // Вернулся на страницу: подтянуть тексты, которые добавили за это время.
