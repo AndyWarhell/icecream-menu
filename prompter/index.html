@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101114">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self'">
 <title>Суфлёр Ice Cream Band</title><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="app.css"></head><body>
 <main id="start"><img src="logo.png" alt=""><h1>Суфлёр</h1><p id="startText">Открываю тексты…</p></main>
@@ -9,12 +9,22 @@
 <div class="tabs"><button id="tabSet">Сет-лист</button><button id="tabAll">Все песни</button></div>
 <div class="pick" id="pick"><select id="sets" aria-label="Сет-лист"></select></div>
 <input id="q" type="search" placeholder="Песня или исполнитель" aria-label="Поиск" autocomplete="off">
-<button class="soft wide" id="miss" aria-pressed="false" hidden></button><p class="info" id="info"></p><div id="list"></div></main>
+<button class="soft wide" id="miss" aria-pressed="false" hidden></button><p class="info" id="info"></p><div id="list"></div><button class="soft wide" id="share"></button></main>
+<section class="full" id="setup" hidden aria-label="Правка для всей группы"><div class="bar"><button id="setupClose">Закрыть</button><div class="name"><b>Правка для всей группы</b></div></div>
+<form class="paste" id="setupForm"><p>Нужно один раз на этом телефоне. После этого твои тексты будут приходить всем.</p>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Ice+Cream+prompter&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">Открой GitHub</a> и войди в свой аккаунт.</li>
+<li>Repository access: «Only select repositories», выбери icecream-menu.</li>
+<li>Permissions, Repository: Contents, «Read and write».</li>
+<li>Нажми Generate token и скопируй ключ.</li></ol>
+<label for="token">Ключ GitHub</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+<button class="main wide" id="connect">Подключить</button><p id="setupMsg" role="status"></p>
+<button type="button" class="soft wide" id="forget">Отключить на этом телефоне</button></form></section>
+<div id="note" role="status" hidden></div>
 <section class="full" id="read" hidden aria-label="Текст песни">
 <div class="bar"><button id="close" aria-label="Назад к списку"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="name"><b id="title"></b><small id="artist"></small></div>
 <button id="less" aria-label="Мельче">А−</button><button id="more" aria-label="Крупнее">А+</button></div>
 <div id="text" tabindex="0"></div>
 <div class="bar" id="nav"><button id="prev" aria-label="Предыдущая песня"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7zM5 5v14"/></svg></button><button id="next"></button></div></section>
 <section class="full" id="edit" hidden aria-label="Вставить текст"><div class="bar"><button id="cancel">Отмена</button><div class="name"><b id="eName"></b></div><button class="main" id="save">Сохранить</button></div>
-<div class="paste"><p>Текст сохранится только на этом телефоне.</p><textarea id="eBody" aria-label="Текст песни" placeholder="Вставь текст сюда"></textarea></div></section>
+<div class="paste"><p id="where"></p><textarea id="eBody" aria-label="Текст песни" placeholder="Вставь текст сюда"></textarea></div></section>
 <script src="app.js"></script></body></html>

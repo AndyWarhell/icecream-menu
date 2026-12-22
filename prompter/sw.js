@@ -1,5 +1,5 @@
 // Сначала свежая версия из сети, без сети сохранённая копия. В копии тексты тоже зашифрованы.
-var NAME='ice-1',FILES=['./','app.css','app.js','logo.png','keys.json','songs.ice'];
+var NAME='ice-1',FILES=['./','app.css','app.js','logo.png','keys.json','songs.ice','edits.ice'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(NAME).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});
 self.addEventListener('fetch',function(e){
