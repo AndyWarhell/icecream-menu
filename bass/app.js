@@ -136,7 +136,8 @@ function store(){
   var names=[],done=0,bad=0,box;
   if(!('caches' in window)||!modern||!('serviceWorker' in navigator)){$('off').hidden=true;return;}
   sets.forEach(function(p){p.items.forEach(function(s){(s.f||[]).forEach(function(n){if(names.indexOf(n)<0)names.push(n);});});});
-  function tell(){$('off').textContent=done===names.length?'Все листы сохранены на устройстве: работает без интернета':bad&&done+bad>=names.length?'Без интернета сохранено '+done+' из '+names.length+'. Обнови страницу при хорошем интернете.':'Сохраняю листы на устройство: '+done+' из '+names.length;}
+  var setN=0;sets.forEach(function(p){if(p.rest)return;p.items.forEach(function(s){(s.f||[]).forEach(function(n){setN=Math.max(setN,names.indexOf(n)+1);});});});
+  function tell(){$('off').textContent=done===names.length?'Все листы сохранены на устройстве: работает без интернета':bad&&done+bad>=names.length?'Без интернета сохранено '+done+' из '+names.length+'. Обнови страницу при хорошем интернете.':'Сохраняю листы на устройство: '+done+' из '+names.length+(setN&&done>=setN?'. Сет-лист уже сохранён.':'');}
   function url(n){return new URL('p/'+n+'.ice',location.href.split('#')[0]).href;}
   caches.open('bass-p').then(function(c){box=c;return c.keys();}).then(function(k){
     k.forEach(function(r){if(names.map(url).indexOf(r.url)<0)box.delete(r);});tell();
