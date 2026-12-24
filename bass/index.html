@@ -1,17 +1,26 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101114">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' blob: data:">
 <title>Бас · Ice Cream Band</title><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="app.css"></head><body>
 <main id="start"><img src="logo.png" alt=""><h1>Бас</h1><p id="startText">Открываю листы…</p></main>
 <main id="home" hidden><div class="brand"><img src="logo.png" alt="">Бас<button id="again" aria-label="Обновить страницу"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>Обновить</button></div>
 <div class="tiles" id="pick" role="group" aria-label="Блоки" style="margin-top:14px"></div>
 <div id="offbox"><p id="off" role="status"></p><div id="meter" hidden><i></i></div><button id="more" class="main wide" hidden>Продолжить загрузку</button></div>
+<div id="cloud" hidden><p id="cloudTxt"></p><button id="cloudOn">Включить копию в облаке</button></div>
 <div id="find"><input id="q" type="search" placeholder="Песня или исполнитель" aria-label="Поиск" autocomplete="off"><button type="button" id="clear" aria-label="Стереть поиск" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p class="info" id="info" hidden></p><div id="list"></div><button class="soft wide" id="miss" aria-pressed="false" hidden></button></main>
 <section class="full" id="read" hidden aria-label="Лист">
-<div class="bar"><button id="close" aria-label="Назад к списку"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="name"><b id="title"></b><small id="artist"></small></div><span id="count"></span><button id="fit"></button></div>
+<div class="bar"><button id="close" aria-label="Назад к списку"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="name"><b id="title"></b><small id="artist"></small></div><span id="count"></span><button id="plus" class="ic" aria-label="Добавить пустой лист"><svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9zM13 3v6h6M12 12.500v5M9.500 15h5"/></svg></button><button id="pen" class="ic" aria-label="Рисовать на листе"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg></button><button id="fit"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span id="fitT"></span></button></div>
 <div id="view"><img id="img" alt="Лист с аккордами" hidden draggable="false"><p id="msg"></p></div>
 <div class="bar" id="nav"><button id="prev" aria-label="Предыдущая песня"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Назад</button><button id="next"></button></div></section>
+<section class="full" id="draw" hidden aria-label="Рисование на листе"><div class="bar"><button id="dCancel">Отмена</button><div class="name"><b id="dName"></b></div><button class="main" id="dSave">Сохранить</button></div>
+<div id="words" hidden><textarea id="word" rows="1" aria-label="Текст на листе" placeholder="Напиши текст" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button id="wordOk" class="soft">Готово</button></div>
+<div id="paper"><div id="leaf"><img id="under" alt="" draggable="false"><canvas id="ink"></canvas><canvas id="live"></canvas></div><p id="wait"></p></div>
+<div id="tools"><div class="line"><button id="t_p" aria-label="Карандаш"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg></button><button id="t_m" aria-label="Маркер"><svg viewBox="0 0 24 24"><path d="M9 14l-3 3v3h4l2-2M9 14l3 4 8-10-4-4zM4 22h16"/></svg></button><button id="t_l" aria-label="Прямая линия"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button><button id="t_t" aria-label="Текст"><svg viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg></button><button id="t_e" aria-label="Ластик"><svg viewBox="0 0 24 24"><path d="M8 20l-5-5L14 4l7 7-9 9zM8 9.500l7 7M8 20h13"/></svg></button><span class="gap"></span><button id="undo" aria-label="Шаг назад"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" aria-label="Шаг вперёд"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h3"/></svg></button><button id="kill"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>
+<div class="line two"><div id="colors"></div><div id="sizes"></div></div></div></section>
+<section class="full" id="linkBox" hidden aria-label="Копия пометок в облаке"><div class="bar"><button id="linkClose">Закрыть</button><div class="name"><b>Копия пометок в облаке</b></div></div>
+<form class="paste" id="linkForm"><p>Нужно один раз. После этого пометки не пропадут, если почистить Safari, и появятся на других твоих устройствах.</p><label for="link">Вставь сюда ссылку группы, по которой открываются тексты для вокалистов</label><input id="link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://andywarhell.github.io/…"><button class="main wide" id="linkOk">Включить</button><p id="linkMsg" role="status"></p></form></section>
+<div id="note" role="status" hidden></div>
 <script src="app.js"></script></body></html>
