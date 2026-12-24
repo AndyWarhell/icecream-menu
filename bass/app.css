@@ -41,9 +41,13 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .full{top:0;right:0;bottom:0;left:0}
 .brand img,.row i{margin-right:12px}.bar>*{margin-left:4px}.brand,.pick,.bar,.row .open{gap:0}
 
+#nav{padding:8px;align-items:stretch}#nav button{min-height:88px;font-size:19px;font-weight:650;background:#1b1e23;border-radius:16px;touch-action:manipulation}#nav button:active{background:#2d3238}#nav #prev{flex:0 0 32%;color:#f7f9fa;display:flex;align-items:center;justify-content:center;margin:0}#prev svg{flex:none;margin-right:8px}#nav #next{background:#1c3a32;text-align:center;white-space:normal;line-height:1.2;margin-left:8px}#nav #next:active{background:#2a5548}@media(max-height:480px){#nav button{min-height:60px}}
+#find{position:relative}#q{padding-right:58px;-webkit-appearance:none;appearance:none}#q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}#clear{position:absolute;top:0;right:0;width:54px;height:100%;padding:0;color:#f7f9fa;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+
+.split{flex:0 0 100%;margin:12px 5px 2px;color:#a9b4be;font-size:15px}.tile.small{flex:1 1 30%;min-height:74px;padding:12px 14px}.tile.small .tname b{font-size:16px}@media(max-width:560px){.tile.small{flex-basis:40%}}
 #read{background:#fff}#read .bar{color:#f7f9fa}#view{flex:1;position:relative;overflow:hidden;background:#fff;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
 #img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;object-position:50% 0;-webkit-touch-callout:none}
-#view.wide{overflow-y:auto;-webkit-overflow-scrolling:touch}#view.wide #img{position:static;height:auto;display:block}
+#view.wide{margin:0;overflow-y:auto;-webkit-overflow-scrolling:touch}#view.wide #img{position:static;height:auto;display:block}
 #msg{margin:0;padding:18vh 24px;text-align:center;font-size:22px;color:#4a545c}
 #count{flex:none;background:#8df3cd;color:#06241b;font-weight:700;border-radius:10px;padding:5px 11px;font-size:18px}#fit{flex:none;background:#2d3238}
 .row a.open{color:inherit;text-decoration:none}#msg a{display:inline-block;background:#8df3cd;color:#06241b;font-weight:700;border-radius:14px;padding:16px 24px;text-decoration:none}

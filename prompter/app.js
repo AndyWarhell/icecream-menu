@@ -73,7 +73,7 @@ function row(s,i){
 }
 function draw(){
   var q=norm($('q').value),out=[],withText=0;
-  $('start').hidden=true;$('home').hidden=false;$('pick').hidden=tab!=='set';
+  $('start').hidden=true;$('home').hidden=false;$('clear').hidden=!$('q').value;$('pick').hidden=tab!=='set';
   $('tabSet').className=tab==='set'?'on':'';$('tabAll').className=tab==='all'?'on':'';
   var lack=0;
   (tab==='set'?sets[active].set.map(function(k){return songs[k];}):all).forEach(function(s){if(s&&!has(s))lack++;});
@@ -224,6 +224,7 @@ function zoom(d){size=Math.max(18,Math.min(110,size+d));mem('iceSize',size);var 
 $('tabSet').onclick=function(){tab='set';shown=80;draw();};$('tabAll').onclick=function(){tab='all';shown=80;draw();};
 $('miss').onclick=function(){miss=!miss;shown=80;draw();};
 $('q').oninput=function(){shown=80;draw();};
+$('clear').onclick=function(){$('q').value='';$('q').oninput();$('q').focus();};
 // Подборки блоками. «1 · Название» показываем с крупным номером, остальные блоком пониже.
 function tiles(){
   $('pick').textContent='';

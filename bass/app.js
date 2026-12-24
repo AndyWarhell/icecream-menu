@@ -1,7 +1,7 @@
 // Листы басиста. Синтаксис простой: страница работает и на старых iPad.
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i);},sets=[],active=0,cur=-1,page=0,miss=false,key=null,wide=mem('bassWide')==='1',ready={},busy=0;
+var $=function(i){return document.getElementById(i);},sets=[],active=0,cur=-1,page=0,miss=false,key=null,wide=mem('bassFit')!=='page',ready={},busy=0;
 function mem(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
 function norm(t){return String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^0-9a-zа-яәғқңөұүһіÀ-ž\u0400-\u04ff]/gi,'');}
 function say(t){$('startText').textContent=t;}
@@ -71,6 +71,7 @@ function tiles(){
   $('pick').textContent='';
   sets.forEach(function(p,i){
     var m=/^(\d+)\s*[·.)\-]\s*(.+)$/.exec(p.title),b=el('button',null,'tile'+(m?'':' small')+(i===active?' on':'')),n=el('span',null,'tname'),have=p.items.filter(function(s){return s.f||s.u;}).length;
+    if(p.rest&&!(sets[i-1]||{}).rest)$('pick').appendChild(el('p','Остальные песни','split'));
     if(m)b.appendChild(el('span',m[1],'tnum'));
     n.appendChild(el('b',m?m[2]:p.title));n.appendChild(el('small','Листов: '+have+' из '+p.items.length));b.appendChild(n);
     b.setAttribute('aria-pressed',i===active);
@@ -81,13 +82,13 @@ function tiles(){
 function row(s,si,i,far){
   var r=el('div',null,'row'+(s.r?' red':'')+(s.f||s.u?'':' no')),o=el(s.u?'a':'button',null,'open'),n=el('span'),note=s.u?'с Диска':!s.f?'нет листа':s.f.length>1?'листов: '+s.f.length:'';
   o.appendChild(el('i',i+1));n.appendChild(el('b',s.t));
-  n.appendChild(el('small',(far&&!sets[si].rest?'Блок '+(si+1)+' · ':'')+(s.a||'Ice Cream Band')+(note?' · '+note:'')));
+  n.appendChild(el('small',(far?(sets[si].rest?sets[si].title:'Блок '+(si+1))+' · ':'')+(s.a||'Ice Cream Band')+(note?' · '+note:'')));
   if(s.c)n.appendChild(el('small',sets[si].rest?'проверить, тот ли лист':'в попурри, проверить','chk'));
   o.appendChild(n);if(s.u){o.href=s.u;o.target='_blank';o.rel='noopener noreferrer';}else o.onclick=function(){if(si!==active){active=si;tiles();}show(i,0);};r.appendChild(o);return r;
 }
 function draw(){
   var q=norm($('q').value),list=$('list'),n=0,lack=sets[active].items.filter(function(s){return !s.f&&!s.u;}).length;
-  $('start').hidden=true;$('home').hidden=false;list.textContent='';
+  $('start').hidden=true;$('home').hidden=false;$('clear').hidden=!$('q').value;list.textContent='';
   $('miss').hidden=!lack||!!q;$('miss').setAttribute('aria-pressed',miss);$('miss').textContent=miss?'Показать все песни':'Нет листа: '+lack;
   sets.forEach(function(p,si){ // поиск идёт по всем блокам
     if(!q&&si!==active)return;
@@ -102,7 +103,7 @@ function show(i,p){
   $('title').textContent=s.t;$('artist').textContent=(i+1)+' из '+L.length+' · '+(s.a||'Ice Cream Band')+(s.c?' · проверить':'');
   $('count').textContent=f.length>1?(p+1)+' / '+f.length:'';$('count').hidden=f.length<2;
   $('prev').disabled=i===0;$('next').disabled=!nx;$('next').textContent=nx?'Дальше: '+nx.t:'Конец блока';
-  $('view').className=wide?'wide':'';$('fit').textContent=wide?'Целиком':'Крупнее';$('fit').hidden=!f.length;$('view').scrollTop=0;
+  $('view').className=wide?'wide':'';$('fit').textContent=wide?'Целиком':'По ширине';$('fit').hidden=!f.length;$('view').scrollTop=0;
   img.hidden=true;$('msg').hidden=false;$('msg').textContent=f.length?'Открываю…':s.u?'':'Листа пока нет';
   if(s.u){var a=el('a','Открыть лист с Диска');a.href=s.u;a.target='_blank';a.rel='noopener noreferrer';a.onclick=function(e){e.stopPropagation();};$('msg').appendChild(a);}
   if(want)sheet(want).then(function(u){if(cur!==i||page!==p)return;img.onload=function(){if(cur===i&&page===p){img.hidden=false;$('msg').hidden=true;}};img.src=u;},function(){if(cur===i&&page===p)$('msg').textContent='Лист не загрузился. Проверь интернет и открой песню ещё раз.';});
@@ -110,17 +111,26 @@ function show(i,p){
   if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});
 }
 function turn(d){var f=sets[active].items[cur].f||[];if(f[page+d])show(cur,page+d);}
+// Лист длиннее экрана: касание сначала докручивает его до края и только потом листает.
+function tap(d){
+  var v=$('view'),max=v.scrollHeight-v.clientHeight,to;
+  if(wide&&!$('img').hidden&&max>12&&(d>0?v.scrollTop<max-12:v.scrollTop>12)){
+    to=Math.max(0,Math.min(max,v.scrollTop+d*v.clientHeight*0.85));
+    try{v.scrollTo({top:to,behavior:'smooth'});}catch(e){v.scrollTop=to;}return;
+  }
+  turn(d);
+}
 function song(d){if(sets[active].items[cur+d])show(cur+d,0);}
 $('close').onclick=function(){$('read').hidden=true;document.body.style.overflow='';cur=-1;tidy([]);};
 $('prev').onclick=function(){song(-1);};$('next').onclick=function(){song(1);};
-$('fit').onclick=function(){wide=!wide;mem('bassWide',wide?'1':'0');show(cur,page);};
-$('miss').onclick=function(){miss=!miss;draw();};$('q').oninput=draw;
+$('fit').onclick=function(){wide=!wide;mem('bassFit',wide?'width':'page');show(cur,page);};
+$('miss').onclick=function(){miss=!miss;draw();};$('q').oninput=draw;$('clear').onclick=function(){$('q').value='';$('q').oninput();$('q').focus();};
 document.addEventListener('keydown',function(e){if(cur<0)return;if(e.key==='Escape')$('close').onclick();else if(e.key==='ArrowRight'||e.key==='PageDown')turn(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')turn(-1);});
 var x=null,y,swiped=0;
 function big(){return window.visualViewport&&visualViewport.scale>1.05;}
 $('view').addEventListener('touchstart',function(e){x=e.touches.length===1&&!big()?e.touches[0].clientX:null;y=e.touches[0].clientY;});
 $('view').addEventListener('touchend',function(e){if(x===null)return;var dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();turn(dx<0?1:-1);}});
-$('view').onclick=function(e){if(Date.now()-swiped<500||big())return;turn(e.clientX<window.innerWidth*0.35?-1:1);};
+$('view').onclick=function(e){if(Date.now()-swiped<500||big())return;tap(e.clientX<window.innerWidth*0.35?-1:1);};
 // Все листы заранее в память устройства, чтобы на сцене работало без интернета.
 function store(){
   var names=[],done=0,bad=0,box;

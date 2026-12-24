@@ -7,10 +7,10 @@
 <main id="start"><img src="logo.png" alt=""><h1>Бас</h1><p id="startText">Открываю листы…</p></main>
 <main id="home" hidden><div class="brand"><img src="logo.png" alt="">Бас</div>
 <div class="tiles" id="pick" role="group" aria-label="Блоки" style="margin-top:14px"></div>
-<input id="q" type="search" placeholder="Песня или исполнитель" aria-label="Поиск" autocomplete="off">
+<div id="find"><input id="q" type="search" placeholder="Песня или исполнитель" aria-label="Поиск" autocomplete="off"><button type="button" id="clear" aria-label="Стереть поиск" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p class="info" id="info" hidden></p><div id="list"></div><button class="soft wide" id="miss" aria-pressed="false" hidden></button><p class="info" id="off" role="status"></p></main>
 <section class="full" id="read" hidden aria-label="Лист">
 <div class="bar"><button id="close" aria-label="Назад к списку"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="name"><b id="title"></b><small id="artist"></small></div><span id="count"></span><button id="fit"></button></div>
 <div id="view"><img id="img" alt="Лист с аккордами" hidden draggable="false"><p id="msg"></p></div>
-<div class="bar" id="nav"><button id="prev" aria-label="Предыдущая песня"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7zM5 5v14"/></svg></button><button id="next"></button></div></section>
+<div class="bar" id="nav"><button id="prev" aria-label="Предыдущая песня"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Назад</button><button id="next"></button></div></section>
 <script src="app.js"></script></body></html>
