@@ -221,7 +221,18 @@ function zoom(d){size=Math.max(18,Math.min(110,size+d));mem('iceSize',size);var 
 $('tabSet').onclick=function(){tab='set';shown=80;draw();};$('tabAll').onclick=function(){tab='all';shown=80;draw();};
 $('miss').onclick=function(){miss=!miss;shown=80;draw();};
 $('q').oninput=function(){shown=80;draw();};
-$('sets').onchange=function(){active=Number($('sets').value);mem('iceSet',sets[active].title);shown=80;draw();};
+// Подборки блоками. «1 · Название» показываем с крупным номером, остальные блоком пониже.
+function tiles(){
+  $('pick').textContent='';
+  sets.forEach(function(p,i){
+    var m=/^(\d+)\s*[·.)\-]\s*(.+)$/.exec(p.title),b=el('button',null,'tile'+(m?'':' small')+(i===active?' on':'')),n=el('span',null,'tname');
+    if(m)b.appendChild(el('span',m[1],'tnum'));
+    n.appendChild(el('b',m?m[2]:p.title));n.appendChild(el('small','Песен: '+p.set.length));b.appendChild(n);
+    b.setAttribute('aria-pressed',i===active);
+    b.onclick=function(){if(i!==active)$('q').value='';active=i;miss=false;mem('iceSet',p.title);shown=80;tiles();draw();};
+    $('pick').appendChild(b);
+  });
+}
 $('close').onclick=function(){$('read').hidden=true;document.body.style.overflow='';cur=null;};
 $('prev').onclick=function(){step(-1);};$('next').onclick=function(){step(1);};
 $('less').onclick=function(){zoom(-3);};$('more').onclick=function(){zoom(3);};
@@ -253,8 +264,8 @@ function start(){
     all=b.songs;sets=b.sets;all.forEach(function(s){songs[s.id]=s;s.first=s.body;});
     mem('iceKey','#'+m[1]+'.'+m[2]);
     var want=mem('iceSet');
-    sets.forEach(function(p,i){if(p.title===want)active=i;var o=el('option',p.title+' · '+p.set.length);o.value=i;$('sets').appendChild(o);});
-    $('sets').value=active;
+    sets.forEach(function(p,i){if(p.title===want)active=i;});
+    tiles();
     return join().then(fresh).catch(function(){try{return JSON.parse(mem('iceEdits')||'{}');}catch(e){return {};}});
   }).then(function(d){
     lay(d);shareLabel();draw();deliver();
