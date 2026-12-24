@@ -121,6 +121,7 @@ function tap(d){
   turn(d);
 }
 function song(d){if(sets[active].items[cur+d])show(cur+d,0);}
+$('again').onclick=function(){location.reload();};
 $('close').onclick=function(){$('read').hidden=true;document.body.style.overflow='';cur=-1;tidy([]);};
 $('prev').onclick=function(){song(-1);};$('next').onclick=function(){song(1);};
 $('fit').onclick=function(){wide=!wide;mem('bassFit',wide?'width':'page');show(cur,page);};
@@ -132,22 +133,50 @@ $('view').addEventListener('touchstart',function(e){x=e.touches.length===1&&!big
 $('view').addEventListener('touchend',function(e){if(x===null)return;var dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();turn(dx<0?1:-1);}});
 $('view').onclick=function(e){if(Date.now()-swiped<500||big())return;tap(e.clientX<window.innerWidth*0.35?-1:1);};
 // Все листы заранее в память устройства, чтобы на сцене работало без интернета.
+var saving=false,saveT=null;
 function store(){
-  var names=[],done=0,bad=0,box;
-  if(!('caches' in window)||!modern||!('serviceWorker' in navigator)){$('off').hidden=true;return;}
-  sets.forEach(function(p){p.items.forEach(function(s){(s.f||[]).forEach(function(n){if(names.indexOf(n)<0)names.push(n);});});});
-  var setN=0;sets.forEach(function(p){if(p.rest)return;p.items.forEach(function(s){(s.f||[]).forEach(function(n){setN=Math.max(setN,names.indexOf(n)+1);});});});
-  function tell(){$('off').textContent=done===names.length?'Все листы сохранены на устройстве: работает без интернета':bad&&done+bad>=names.length?'Без интернета сохранено '+done+' из '+names.length+'. Обнови страницу при хорошем интернете.':'Сохраняю листы на устройство: '+done+' из '+names.length+(setN&&done>=setN?'. Сет-лист уже сохранён.':'');}
+  var names=[],have={},setN=0,box,out=$('off'),fails=0;
+  if(!('caches' in window)||!modern||!('serviceWorker' in navigator)){$('offbox').hidden=true;return;}
+  sets.forEach(function(p){p.items.forEach(function(s){(s.f||[]).forEach(function(n){if(names.indexOf(n)<0)names.push(n);if(!p.rest)setN=Math.max(setN,names.indexOf(n)+1);});});});
   function url(n){return new URL('p/'+n+'.ice',location.href.split('#')[0]).href;}
-  caches.open('bass-p').then(function(c){box=c;return c.keys();}).then(function(k){
-    k.forEach(function(r){if(names.map(url).indexOf(r.url)<0)box.delete(r);});tell();
-    var i=0;
+  function count(){return Object.keys(have).length;}
+  function tell(extra){
+    var d=count(),ok=d===names.length,i,setOk=true;for(i=0;i<setN;i++)if(!have[names[i]])setOk=false;
+    out.textContent=ok?'Все листы сохранены на устройстве: работает без интернета':(extra||'Сохраняю листы на устройство')+': '+d+' из '+names.length+'. '+(setOk?'Сет-лист уже сохранён.':'Не закрывай страницу и не гаси экран.');
+    $('meter').hidden=ok;$('meter').firstChild.style.width=(100*d/names.length)+'%';$('more').hidden=ok||saving;
+  }
+  function load(u){ // зависшую загрузку обрываем через 40 секунд
+    var c=window.AbortController?new AbortController():null,t;
+    var stop=new Promise(function(x,no){t=setTimeout(function(){no(Error('slow'));if(c)c.abort();},40000);});
+    var go=fetch(u,c?{cache:'no-store',signal:c.signal}:{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('net');return r.arrayBuffer();}).then(function(b){if(!b.byteLength)throw Error('net');return box.put(u,new Response(b,{headers:{'Content-Type':'application/octet-stream'}}));});
+    go.catch(function(){});
+    return Promise.race([go,stop]).then(function(){clearTimeout(t);},function(e){clearTimeout(t);throw e;});
+  }
+  function run(){ // продолжаем с того места, где остановились
+    clearTimeout(saveT);if(saving||count()===names.length)return;
+    if(document.hidden)return;
+    saving=true;tell();var left=names.filter(function(n){return !have[n];}),i=0,bad=0,full=false,was=count();
+    if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});
     function next(){
-      if(i>=names.length)return;var u=url(names[i++]);
-      return box.match(u).then(function(h){return h||fetch(u).then(function(r){if(!r.ok)throw Error('net');return box.put(u,r);});}).then(function(){done++;},function(){bad++;}).then(tell).then(next);
+      if(i>=left.length||bad>5||full||document.hidden)return;
+      var n=left[i++];
+      return load(url(n)).then(function(){have[n]=1;},function(e){bad++;if(e&&e.name==='QuotaExceededError')full=true;}).then(function(){tell();}).then(next);
     }
-    return Promise.all([next(),next(),next()]);
-  }).catch(function(){$('off').hidden=true;});
+    Promise.all([next(),next(),next()]).then(function(){
+      saving=false;if(count()===names.length){tell();return;}
+      if(full){tell('На устройстве не хватает места, сохранено');return;}
+      fails=count()>was?0:fails+1;tell('Жду интернет, продолжу сам. Сохранено');
+      saveT=setTimeout(run,Math.min(60000,3000*Math.pow(2,fails)));
+    });
+  }
+  $('more').onclick=function(){fails=0;run();};
+  window.addEventListener('online',function(){fails=0;run();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){fails=0;run();}});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  caches.open('bass-p').then(function(c){box=c;return c.keys();}).then(function(k){
+    var by={};names.forEach(function(n){by[url(n)]=n;});
+    k.forEach(function(r){if(by[r.url])have[by[r.url]]=1;else box.delete(r);});tell();run();
+  }).catch(function(){out.textContent='Сохранить листы не получилось. Открой страницу не в частном режиме.';});
 }
 function start(){
   var m=/^#([A-Za-z0-9_-]{43})$/.exec(location.hash),saved=mem('bassKey');
