@@ -93,12 +93,15 @@ function read(id,i){
   if(!has(s)){t.appendChild(el('p','Текста пока нет.','none'));t.appendChild(paste(s,'Вставить текст','main'));}
   else s.body.split('\n').forEach(function(l){t.appendChild(el('div',l.trim()?l:'',cue(l)?'c'+(/припев|chorus/i.test(l)?' p':''):''));});
   if(has(s)&&(s.own||token))t.appendChild(paste(s,s.own?'Изменить мой текст':'Изменить текст','soft'));
+  // Текст, который вставляли на этом телефоне до общей правки и который не попал к группе.
+  var spare={};try{spare=JSON.parse(mem('iceOld')||'{}');}catch(e){}
+  if(spare[s.id]&&spare[s.id].trim()!==s.body.trim())t.appendChild(paste(s,'Мой прежний вариант текста','soft',spare[s.id]));
   t.scrollTop=0;$('nav').hidden=i<0;
   if(i>=0){var n=songs[sets[active].set[i+1]];$('prev').disabled=i===0;$('next').disabled=!n;$('next').textContent=n?'Дальше: '+n.title:'Конец сета';}
   if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});
 }
 var target=null;
-function paste(s,label,cls){var b=el('button',label,cls+' wide');b.style.fontSize='18px';b.onclick=function(){target=s;$('eName').textContent=s.title;$('eBody').value=s.body;$('where').textContent=token?'Текст сохранится для всей группы.':!modern?'Текст сохранится только на этом устройстве.':'Текст сохранится только на этом телефоне. Для всех: кнопка «Включить правку для всей группы» под списком.';$('edit').hidden=false;$('eBody').focus();};return b;}
+function paste(s,label,cls,text){var b=el('button',label,cls+' wide');b.style.fontSize='18px';b.onclick=function(){target=s;$('eName').textContent=s.title;$('eBody').value=text===undefined?s.body:text;$('where').textContent=token?'Текст сохранится для всей группы.':!modern?'Текст сохранится только на этом устройстве.':'Текст сохранится только на этом телефоне. Для всех: кнопка «Включить правку для всей группы» под списком.';$('edit').hidden=false;$('eBody').focus();};return b;}
 $('cancel').onclick=function(){if($('eBody').value!==target.body&&!confirm('Закрыть без сохранения?'))return;$('edit').hidden=true;};
 function note(m){clearTimeout(noteT);$('note').textContent=m;$('note').hidden=false;noteT=setTimeout(function(){$('note').hidden=true;},5000);}
 function keep(id,v){
