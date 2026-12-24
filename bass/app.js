@@ -70,7 +70,7 @@ function tidy(keep){Object.keys(ready).forEach(function(n){if(keep.indexOf(n)<0)
 function tiles(){
   $('pick').textContent='';
   sets.forEach(function(p,i){
-    var m=/^(\d+)\s*[·.)\-]\s*(.+)$/.exec(p.title),b=el('button',null,'tile'+(m?'':' small')+(i===active?' on':'')),n=el('span',null,'tname'),have=p.items.filter(function(s){return s.f;}).length;
+    var m=/^(\d+)\s*[·.)\-]\s*(.+)$/.exec(p.title),b=el('button',null,'tile'+(m?'':' small')+(i===active?' on':'')),n=el('span',null,'tname'),have=p.items.filter(function(s){return s.f||s.u;}).length;
     if(m)b.appendChild(el('span',m[1],'tnum'));
     n.appendChild(el('b',m?m[2]:p.title));n.appendChild(el('small','Листов: '+have+' из '+p.items.length));b.appendChild(n);
     b.setAttribute('aria-pressed',i===active);
@@ -79,19 +79,19 @@ function tiles(){
   });
 }
 function row(s,si,i,far){
-  var r=el('div',null,'row'+(s.r?' red':'')+(s.f?'':' no')),o=el('button',null,'open'),n=el('span'),note=!s.f?'нет листа':s.f.length>1?'листов: '+s.f.length:'';
+  var r=el('div',null,'row'+(s.r?' red':'')+(s.f||s.u?'':' no')),o=el(s.u?'a':'button',null,'open'),n=el('span'),note=s.u?'с Диска':!s.f?'нет листа':s.f.length>1?'листов: '+s.f.length:'';
   o.appendChild(el('i',i+1));n.appendChild(el('b',s.t));
-  n.appendChild(el('small',(far?'Блок '+(si+1)+' · ':'')+(s.a||'Ice Cream Band')+(note?' · '+note:'')));
-  if(s.c)n.appendChild(el('small','в попурри, проверить','chk'));
-  o.appendChild(n);o.onclick=function(){if(si!==active){active=si;tiles();}show(i,0);};r.appendChild(o);return r;
+  n.appendChild(el('small',(far&&!sets[si].rest?'Блок '+(si+1)+' · ':'')+(s.a||'Ice Cream Band')+(note?' · '+note:'')));
+  if(s.c)n.appendChild(el('small',sets[si].rest?'проверить, тот ли лист':'в попурри, проверить','chk'));
+  o.appendChild(n);if(s.u){o.href=s.u;o.target='_blank';o.rel='noopener noreferrer';}else o.onclick=function(){if(si!==active){active=si;tiles();}show(i,0);};r.appendChild(o);return r;
 }
 function draw(){
-  var q=norm($('q').value),list=$('list'),n=0,lack=sets[active].items.filter(function(s){return !s.f;}).length;
+  var q=norm($('q').value),list=$('list'),n=0,lack=sets[active].items.filter(function(s){return !s.f&&!s.u;}).length;
   $('start').hidden=true;$('home').hidden=false;list.textContent='';
   $('miss').hidden=!lack||!!q;$('miss').setAttribute('aria-pressed',miss);$('miss').textContent=miss?'Показать все песни':'Нет листа: '+lack;
   sets.forEach(function(p,si){ // поиск идёт по всем блокам
     if(!q&&si!==active)return;
-    p.items.forEach(function(s,i){if(q?norm(s.a+' '+s.t+' '+s.q+' '+s.t).indexOf(q)<0:miss&&s.f)return;n++;list.appendChild(row(s,si,i,!!q));});
+    p.items.forEach(function(s,i){if(q?norm(s.a+' '+s.t+' '+s.q+' '+s.t).indexOf(q)<0:miss&&(s.f||s.u))return;n++;list.appendChild(row(s,si,i,!!q));});
   });
   $('info').textContent=q?(n?'Найдено: '+n:'Ничего не нашлось.'):'';$('info').hidden=!q;
 }
@@ -99,11 +99,12 @@ function show(i,p){
   var L=sets[active].items,s=L[i],nx=L[i+1],f=s.f||[],img=$('img'),want=f[p],keep;
   if(cur<0)document.body.style.overflow='hidden';
   cur=i;page=p;$('read').hidden=false;
-  $('title').textContent=s.t;$('artist').textContent=(i+1)+' из '+L.length+' · '+(s.a||'Ice Cream Band')+(s.c?' · в попурри, проверить':'');
+  $('title').textContent=s.t;$('artist').textContent=(i+1)+' из '+L.length+' · '+(s.a||'Ice Cream Band')+(s.c?' · проверить':'');
   $('count').textContent=f.length>1?(p+1)+' / '+f.length:'';$('count').hidden=f.length<2;
   $('prev').disabled=i===0;$('next').disabled=!nx;$('next').textContent=nx?'Дальше: '+nx.t:'Конец блока';
   $('view').className=wide?'wide':'';$('fit').textContent=wide?'Целиком':'Крупнее';$('fit').hidden=!f.length;$('view').scrollTop=0;
-  img.hidden=true;$('msg').hidden=false;$('msg').textContent=f.length?'Открываю…':'Листа пока нет';
+  img.hidden=true;$('msg').hidden=false;$('msg').textContent=f.length?'Открываю…':s.u?'':'Листа пока нет';
+  if(s.u){var a=el('a','Открыть лист с Диска');a.href=s.u;a.target='_blank';a.rel='noopener noreferrer';a.onclick=function(e){e.stopPropagation();};$('msg').appendChild(a);}
   if(want)sheet(want).then(function(u){if(cur!==i||page!==p)return;img.onload=function(){if(cur===i&&page===p){img.hidden=false;$('msg').hidden=true;}};img.src=u;},function(){if(cur===i&&page===p)$('msg').textContent='Лист не загрузился. Проверь интернет и открой песню ещё раз.';});
   keep=f.concat(nx&&nx.f||[]);tidy(keep);keep.forEach(function(n){sheet(n).catch(function(){});}); // соседние листы готовим заранее
   if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});
