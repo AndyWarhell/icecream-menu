@@ -43,3 +43,5 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 #nav{padding:8px;align-items:stretch}#nav button{min-height:88px;font-size:19px;font-weight:650;background:#1b1e23;border-radius:16px;touch-action:manipulation}#nav button:active{background:#2d3238}#nav #prev{flex:0 0 32%;color:#f7f9fa;display:flex;align-items:center;justify-content:center;margin:0}#prev svg{flex:none;margin-right:8px}#nav #next{background:#1c3a32;text-align:center;white-space:normal;line-height:1.2;margin-left:8px}#nav #next:active{background:#2a5548}@media(max-height:480px){#nav button{min-height:60px}}
 #find{position:relative}#q{padding-right:58px;-webkit-appearance:none;appearance:none}#q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}#clear{position:absolute;top:0;right:0;width:54px;height:100%;padding:0;color:#f7f9fa;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+
+#pen{color:#8df3cd;width:48px;padding:0;display:flex;align-items:center;justify-content:center;flex:none;touch-action:manipulation}.bar>button{flex:none}
